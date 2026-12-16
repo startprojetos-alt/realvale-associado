@@ -4,7 +4,7 @@ import { Botao, Card, Carregando, Erro, Linha, Pill, Suave, Tela, Titulo } from 
 import { dataHora } from '../../lib/format';
 import type { Chamado } from '../../lib/types';
 import { useApi } from '../../lib/useApi';
-import { ASSISTENCIA_24H, ASSISTENCIA_24H_FORMATADO, WHATSAPP } from '../../lib/contatos';
+import { ASSISTENCIA_24H, ASSISTENCIA_24H_FORMATADO, WHATSAPP, WHATSAPP_FORMATADO } from '../../lib/contatos';
 
 
 export default function Atendimento() {
@@ -14,7 +14,7 @@ export default function Atendimento() {
       <Card>
         <Titulo>Fale com a Realvale</Titulo>
         <Botao titulo="📣 Abrir chamado ou reclamação" onPress={() => router.push('/chamado/novo')} />
-        {WHATSAPP ? <Botao titulo="💬 WhatsApp" tipo="secundario" onPress={() => Linking.openURL(`https://wa.me/${WHATSAPP}`)} /> : null}
+        {WHATSAPP ? <Botao titulo={`💬 WhatsApp: ${WHATSAPP_FORMATADO}`} tipo="secundario" onPress={() => Linking.openURL(`https://wa.me/${WHATSAPP}`)} /> : null}
         <Botao titulo={`📞 Assistência 24h: ${ASSISTENCIA_24H_FORMATADO}`} tipo="contorno" onPress={() => Linking.openURL(`tel:${ASSISTENCIA_24H}`)} />
       </Card>
       <Titulo>Meus chamados</Titulo>
