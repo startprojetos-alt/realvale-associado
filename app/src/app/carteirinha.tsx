@@ -4,6 +4,7 @@ import { documento } from '../lib/format';
 import { cores } from '../lib/theme';
 import type { Perfil } from '../lib/types';
 import { useApi } from '../lib/useApi';
+import { ASSISTENCIA_24H_FORMATADO } from '../lib/contatos';
 
 export default function Carteirinha() {
   const { dados: p, erro, carregando, recarregar } = useApi<Perfil>('me');
@@ -30,7 +31,7 @@ export default function Carteirinha() {
       </View>
       <Card style={{ marginTop: 14 }}>
         <Suave>Apresente esta carteirinha na rede credenciada.</Suave>
-        <KV k="Assistência 24h" v="0800 000 0000" />
+        <KV k="Assistência 24h" v={ASSISTENCIA_24H_FORMATADO} />
       </Card>
     </Tela>
   );

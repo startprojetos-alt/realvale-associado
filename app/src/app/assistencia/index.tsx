@@ -7,12 +7,12 @@ import { api } from '../../lib/api';
 import { cores } from '../../lib/theme';
 import type { Assistencia, Perfil } from '../../lib/types';
 import { useApi } from '../../lib/useApi';
+import { ASSISTENCIA_24H, ASSISTENCIA_24H_FORMATADO } from '../../lib/contatos';
 
 const SERVICOS: [string, string][] = [
   ['🛻', 'Guincho / reboque'], ['🔋', 'Bateria / pane elétrica'], ['🛞', 'Troca de pneu'],
   ['🔑', 'Chaveiro'], ['⛽', 'Pane seca'], ['🚕', 'Táxi / transporte'],
 ];
-const CENTRAL = '08000000000'; // TODO: telefone oficial da assistência
 
 export default function NovaAssistencia() {
   const { dados: perfil } = useApi<Perfil>('me');
@@ -81,7 +81,7 @@ export default function NovaAssistencia() {
         <Grade>{SERVICOS.map(([e, t]) => <Chip key={t} emoji={e} texto={t} ativo={servico === t} onPress={() => setServico(t)} />)}</Grade>
       </Card>
       <Botao titulo="Continuar" desabilitado={!placa || !servico} onPress={() => setPasso(2)} />
-      <Botao titulo="📞 Prefiro ligar para a central" tipo="contorno" onPress={() => Linking.openURL(`tel:${CENTRAL}`)} />
+      <Botao titulo={`📞 Prefiro ligar: ${ASSISTENCIA_24H_FORMATADO}`} tipo="contorno" onPress={() => Linking.openURL(`tel:${ASSISTENCIA_24H}`)} />
     </Tela>
   );
 

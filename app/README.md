@@ -24,6 +24,6 @@ Use EAS: `npx eas-cli@latest build -p android` / `-p ios` e depois `eas submit`.
 Bundle id / package: `br.com.realvale.associado` (em `app.json`).
 
 ## Pendências
-- Telefones oficiais da central/assistência/WhatsApp (marcados com TODO).
+- WhatsApp oficial (em `src/lib/contatos.ts`).
 - PIX: a API do SGA não retorna; exibido quando a API informar `pix_copia_cola`.
 - Notificações push.
