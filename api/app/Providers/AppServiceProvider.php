@@ -13,7 +13,12 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register()
     {
-        //
+        // App do associado: SGA real ou fictício (SGA_FAKE=true)
+        $this->app->singleton(\App\Services\Sga\SgaGateway::class, function () {
+            return config('sga.fake')
+                ? new \App\Services\Sga\SgaFake()
+                : new \App\Services\Sga\SgaClient();
+        });
     }
 
     /**
