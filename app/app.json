@@ -1,0 +1,57 @@
+{
+  "expo": {
+    "name": "Realvale",
+    "slug": "realvale-associado",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "br.com.realvale.associado",
+      "infoPlist": {
+        "NSCameraUsageDescription": "Para fotografar o veículo ao comunicar um evento ou fazer a autovistoria.",
+        "NSLocationWhenInUseUsageDescription": "Para enviar sua localização ao pedir assistência 24h.",
+        "NSPhotoLibraryUsageDescription": "Para anexar fotos e documentos do evento.",
+        "NSMicrophoneUsageDescription": "Para gravar áudio ao descrever o evento."
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#1b1056",
+        "foregroundImage": "./assets/android-icon-foreground.png"
+      },
+      "package": "br.com.realvale.associado"
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      "expo-web-browser",
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Para fotografar o veículo ao comunicar um evento ou fazer a autovistoria."
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Para enviar sua localização ao pedir assistência 24h."
+        }
+      ]
+    ],
+    "scheme": "realvale",
+    "primaryColor": "#1b1056",
+    "splash": {
+      "backgroundColor": "#1b1056",
+      "image": "./assets/icon.png",
+      "resizeMode": "contain"
+    },
+    "extra": {
+      "apiUrl": ""
+    }
+  }
+}
