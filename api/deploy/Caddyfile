@@ -1,0 +1,7 @@
+{$API_DOMINIO} {
+	encode gzip
+	request_body {
+		max_size 80MB
+	}
+	reverse_proxy api:80
+}
