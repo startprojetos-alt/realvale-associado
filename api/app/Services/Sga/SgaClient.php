@@ -23,17 +23,20 @@ class SgaClient implements SgaGateway
 
     public function buscarVeiculo(string $placa): ?array
     {
-        return $this->getOrNull('veiculo/buscar/' . rawurlencode($placa));
+        // A API devolve uma lista com um item.
+        return $this->primeiro($this->getOrNull('veiculo/buscar/' . rawurlencode($placa)));
     }
 
     public function produtosDoVeiculo(string $placa): array
     {
-        return $this->getOrNull('produto-vinculado-veiculo/listar/' . rawurlencode($placa)) ?? [];
+        $resp = $this->getOrNull('produto-vinculado-veiculo/listar/' . rawurlencode($placa)) ?? [];
+
+        return $resp['produtos'] ?? [];
     }
 
     public function situacaoFinanceiraVeiculo(string $placa): ?array
     {
-        return $this->getOrNull('buscar/situacao-financeira-veiculo/' . rawurlencode($placa));
+        return $this->primeiro($this->getOrNull('buscar/situacao-financeira-veiculo/' . rawurlencode($placa)));
     }
 
     public function listarBoletos(string $documento, string $vencimentoInicial, string $vencimentoFinal): array
@@ -80,6 +83,15 @@ class SgaClient implements SgaGateway
 
     // ------------------------------------------------------------------
 
+    private function primeiro(?array $resp): ?array
+    {
+        if ($resp === null) {
+            return null;
+        }
+
+        return array_key_exists(0, $resp) ? ($resp[0] ?: null) : $resp;
+    }
+
     private function getOrNull(string $path): ?array
     {
         return $this->request('get', $path, [], true);
@@ -108,6 +120,7 @@ class SgaClient implements SgaGateway
             return $json;
         }
 
+        // O SGA costuma responder HTTP 200 com {"error": [...]} quando não encontra registros.
         if ($nullOnNotFound && in_array($resp->status(), [200, 204, 404, 406], true)) {
             return null;
         }

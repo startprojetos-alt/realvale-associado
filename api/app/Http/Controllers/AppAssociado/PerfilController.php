@@ -17,7 +17,7 @@ class PerfilController extends AppController
             'nome' => $d['nome'] ?? $a->nome,
             'documento' => $a->documento,
             'matricula' => $d['codigo_associado'] ?? null,
-            'celular' => $d['celular'] ?? null,
+            'celular' => $d['telefone_celular'] ?? ($d['celular'] ?? null),
             'email' => $d['email'] ?? null,
             'endereco' => trim(($d['logradouro'] ?? '') . ', ' . ($d['numero'] ?? '') . ' - ' . ($d['cidade'] ?? '') . '/' . ($d['estado'] ?? ''), ' ,-/'),
             'situacao' => $d['descricao_situacao'] ?? null,
@@ -35,12 +35,16 @@ class PerfilController extends AppController
         $produtos = $sga->produtosDoVeiculo($v['placa']);
 
         return response()->json($this->veiculoResumo($v) + [
-            'ano' => $detalhe['ano_modelo'] ?? null,
+            'ano' => isset($detalhe['ano_modelo']) ? (string) $detalhe['ano_modelo'] : null,
             'cor' => $detalhe['descricao_cor'] ?? null,
             'coberturas' => array_values(array_filter(array_map(function ($p) {
-                return $p['descricao_produto'] ?? ($p['descricao'] ?? null);
+                if (isset($p['situacao']) && strtoupper($p['situacao']) !== 'ATIVO') {
+                    return null;
+                }
+
+                return $p['descricao'] ?? ($p['descricao_produto'] ?? null);
             }, $produtos))),
-            'situacao_financeira' => $sga->situacaoFinanceiraVeiculo($v['placa']),
+            'situacao_financeira' => ($sga->situacaoFinanceiraVeiculo($v['placa']) ?? [])['situacao_financeira'] ?? null,
         ]);
     }
 
@@ -50,7 +54,7 @@ class PerfilController extends AppController
             'placa' => $v['placa'] ?? null,
             'modelo' => $v['descricao_modelo'] ?? null,
             'valor_fipe' => isset($v['valor_fipe']) ? (float) $v['valor_fipe'] : null,
-            'situacao' => $v['descricao_situacao'] ?? null,
+            'situacao' => $v['situacao'] ?? ($v['descricao_situacao'] ?? null),
         ];
     }
 }

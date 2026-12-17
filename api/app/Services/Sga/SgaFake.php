@@ -26,16 +26,16 @@ class SgaFake implements SgaGateway
             'codigo_associado' => '4821',
             'nome' => 'MARIANA SOUZA (TESTE)',
             'cpf' => $documento,
-            'celular' => '(12)99876-5432',
+            'telefone_celular' => '(12)99876-5432',
             'email' => 'associado.teste@example.com',
             'logradouro' => 'AV. DOM PEDRO I', 'numero' => '3450', 'bairro' => 'CENTRO',
             'cidade' => 'TAUBATE', 'estado' => 'SP', 'cep' => '12000-000',
             'descricao_situacao' => substr($documento, -5) === '99999' ? 'INATIVO' : 'ATIVO',
             'veiculos' => [
-                ['codigo_veiculo' => 101, 'placa' => 'RVL-2B45', 'chassi' => '9BD000000TESTE001', 'valor_fipe' => 68900,
-                    'descricao_situacao' => 'ATIVO', 'descricao_modelo' => 'FIAT ARGO DRIVE 1.3', 'codigo_modelo' => '1'],
-                ['codigo_veiculo' => 102, 'placa' => 'QWE-7J21', 'chassi' => '9C2000000TESTE002', 'valor_fipe' => 16400,
-                    'descricao_situacao' => 'ATIVO', 'descricao_modelo' => 'HONDA CG 160 FAN', 'codigo_modelo' => '2'],
+                ['codigo_veiculo' => 101, 'placa' => 'RVL2B45', 'chassi' => '9BD000000TESTE001', 'valor_fipe' => 68900,
+                    'situacao' => 'ATIVO', 'descricao_modelo' => 'FIAT ARGO DRIVE 1.3', 'codigo_modelo' => '1'],
+                ['codigo_veiculo' => 102, 'placa' => 'QWE7J21', 'chassi' => '9C2000000TESTE002', 'valor_fipe' => 16400,
+                    'situacao' => 'ATIVO', 'descricao_modelo' => 'HONDA CG 160 FAN', 'codigo_modelo' => '2'],
             ],
         ];
     }
@@ -44,21 +44,22 @@ class SgaFake implements SgaGateway
     {
         $v = collect($this->buscarAssociadoPorCpf('12345678909')['veiculos'])->firstWhere('placa', $placa);
 
-        return $v ? $v + ['ano_modelo' => '2021', 'descricao_cor' => 'PRATA', 'cpf' => '12345678909'] : null;
+        return $v ? $v + ['ano_modelo' => 2021, 'marca' => 'FIAT', 'modelo' => $v['descricao_modelo'], 'cpf' => '12345678909'] : null;
     }
 
     public function produtosDoVeiculo(string $placa): array
     {
         return [
-            ['descricao_produto' => 'COLISÃO'], ['descricao_produto' => 'ROUBO E FURTO'],
-            ['descricao_produto' => 'INCÊNDIO'], ['descricao_produto' => 'VIDROS'],
-            ['descricao_produto' => 'ASSISTÊNCIA 24H - 400 KM'], ['descricao_produto' => 'TERCEIROS R$ 50.000'],
+            ['descricao' => 'COLISÃO', 'situacao' => 'ATIVO'], ['descricao' => 'ROUBO E FURTO', 'situacao' => 'ATIVO'],
+            ['descricao' => 'INCÊNDIO', 'situacao' => 'ATIVO'], ['descricao' => 'VIDROS', 'situacao' => 'ATIVO'],
+            ['descricao' => 'ASSISTÊNCIA 24H - 400 KM', 'situacao' => 'ATIVO'], ['descricao' => 'TERCEIROS R$ 50.000', 'situacao' => 'ATIVO'],
+            ['descricao' => 'CARRO RESERVA', 'situacao' => 'INATIVO'],
         ];
     }
 
     public function situacaoFinanceiraVeiculo(string $placa): ?array
     {
-        return ['situacao' => 'ADIMPLENTE'];
+        return ['placa' => $placa, 'situacao_financeira' => 'ADIMPLENTE'];
     }
 
     public function listarBoletos(string $documento, string $vencimentoInicial, string $vencimentoFinal): array
@@ -73,14 +74,34 @@ class SgaFake implements SgaGateway
             ->values()->all();
     }
 
+    /** Formato de buscar/boleto (diferente da listagem). */
     public function buscarBoleto(string $nossoNumero): ?array
     {
-        return collect($this->todosBoletos('12345678909'))->firstWhere('nosso_numero', $nossoNumero);
+        $b = collect($this->todosBoletos('12345678909'))->firstWhere('nosso_numero', (int) $nossoNumero);
+        if (!$b) {
+            return null;
+        }
+
+        return [
+            'nosso_numero' => $b['nosso_numero'],
+            'cpf_associado' => '123.456.789-09',
+            'mes_referente' => substr($b['data_vencimento'], 5, 2) . '/' . substr($b['data_vencimento'], 0, 4),
+            'data_vencimento' => $b['data_vencimento'],
+            'valor_boleto' => $b['valor_boleto'],
+            'data_pagamento' => $b['data_pagamento'],
+            'descricao_situacao_boleto' => $b['situacao_boleto'],
+            'descricao_tipo_boleto' => $b['tipo_boleto'],
+            'linha_digitavel' => $b['linha_digitavel'],
+            'link_boleto' => 'https://example.com/boleto-teste/' . $b['nosso_numero'] . '.pdf',
+            'short_link' => null,
+            'pix' => $b['pix'],
+            'veiculos' => $b['veiculos'],
+        ];
     }
 
     public function eventosDoVeiculo(string $placa): array
     {
-        return $placa === 'RVL-2B45' ? [['codigo_evento' => '932', 'protocolo' => '2025-0932']] : [];
+        return $placa === 'RVL2B45' ? [['codigo_evento' => '932', 'protocolo' => '2025-0932']] : [];
     }
 
     public function historicoAtendimento(string $documento): array
@@ -123,31 +144,32 @@ class SgaFake implements SgaGateway
 
     private function todosBoletos(string $documento): array
     {
-        $b = function (string $nn, int $dias, float $valor, ?int $pagoDias, string $ref) use ($documento) {
+        $b = function (string $nn, int $dias, float $valor, ?int $pagoDias, string $situacao = null) use ($documento) {
             $venc = Carbon::now()->addDays($dias)->toDateString();
 
+            // Formato de listar/boleto-associado-veiculo.
             return [
-                'nosso_numero' => $nn,
-                'cpf_associado' => $documento,
-                'mes_referente' => $ref,
+                'nosso_numero' => (int) $nn,
+                'cpf' => $documento,
+                'tipo_boleto' => 'FECHAMENTO',
                 'data_vencimento' => $venc,
                 'data_vencimento_original' => $venc,
                 'valor_boleto' => number_format($valor, 2, '.', ''),
                 'data_pagamento' => $pagoDias === null ? null : Carbon::now()->addDays($pagoDias)->toDateString(),
                 'valor_pagamento' => $pagoDias === null ? null : number_format($valor, 2, '.', ''),
-                'descricao_situacao_boleto' => $pagoDias === null ? 'ABERTO' : 'BAIXADO',
-                'descricao_tipo_boleto' => 'MENSALIDADE',
-                'linha_digitavel' => '34191.79001 01043.510047 91020.150008 1 1025000' . str_pad((string) ($valor * 100), 7, '0', STR_PAD_LEFT),
-                'link_boleto' => 'https://example.com/boleto-teste/' . $nn . '.pdf',
-                'veiculos' => [['placa' => 'RVL-2B45']],
+                'situacao_boleto' => $situacao ?? ($pagoDias === null ? 'ABERTO' : 'BAIXADO'),
+                'linha_digitavel' => '34191.79001 01043.510047 91020.150008 1 1025000' . str_pad((string) round($valor * 100), 7, '0', STR_PAD_LEFT),
+                'pix' => ['qrcode' => null, 'copia_cola' => $pagoDias === null ? '00020126580014br.gov.bcb.pix-TESTE-' . $nn : null],
+                'veiculos' => [['placa' => 'RVL2B45']],
             ];
         };
 
         return [
-            $b('900101', 6, 189.90, null, Carbon::now()->format('m/Y')),
-            $b('900103', -24, 189.90, -26, Carbon::now()->subMonth()->format('m/Y')),
-            $b('900104', -54, 189.90, -55, Carbon::now()->subMonths(2)->format('m/Y')),
-            $b('900105', -85, 184.50, -85, Carbon::now()->subMonths(3)->format('m/Y')),
+            $b('900101', 6, 189.90, null),
+            $b('900103', -24, 189.90, -26),
+            $b('900104', -54, 189.90, -55),
+            $b('900105', -85, 184.50, -85),
+            $b('900106', -10, 189.90, null, 'CANCELADO'),
         ];
     }
 }

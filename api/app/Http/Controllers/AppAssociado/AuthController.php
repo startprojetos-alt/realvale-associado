@@ -15,6 +15,9 @@ use Illuminate\Support\Facades\Log;
  */
 class AuthController extends AppController
 {
+    /** Situações do SGA que não podem entrar no app (inadimplentes entram, para pagar os boletos). */
+    public const SITUACOES_BLOQUEADAS = ['INATIVO', 'NEGADO', 'CANCELADO', 'CANCELAMENTO', 'EXPIRADO', 'RECUSADO'];
+
     public function login(Request $request, SgaGateway $sga)
     {
         $doc = AppAssociado::normalizarDocumento($request->input('documento'));
@@ -41,7 +44,7 @@ class AuthController extends AppController
             if (!$dados) {
                 return $this->erro('CPF/CNPJ ou senha incorretos.', 401);
             }
-            if (strtoupper($dados['descricao_situacao'] ?? '') === 'INATIVO') {
+            if (in_array(strtoupper($dados['descricao_situacao'] ?? ''), self::SITUACOES_BLOQUEADAS, true)) {
                 return $this->erro('Seu cadastro não está ativo. Fale com a Realvale.', 403);
             }
             $associado = AppAssociado::create([

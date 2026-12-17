@@ -86,7 +86,8 @@ class AppAssociadoTest extends TestCase
         $t = $this->loginCompleto();
         $this->withToken($t)->getJson('/api/app/me')->assertOk()->assertJsonCount(2, 'veiculos');
         $this->withToken($t)->getJson('/api/app/veiculos/rvl2b45')->assertOk()
-            ->assertJsonPath('placa', 'RVL-2B45')->assertJsonFragment(['VIDROS']);
+            ->assertJsonPath('placa', 'RVL2B45')->assertJsonFragment(['VIDROS'])
+            ->assertJsonMissing(['CARRO RESERVA'])->assertJsonPath('situacao_financeira', 'ADIMPLENTE');
         $this->withToken($t)->getJson('/api/app/veiculos/AAA9999')->assertStatus(404);
     }
 
@@ -97,8 +98,12 @@ class AppAssociadoTest extends TestCase
         $this->assertCount(4, $r->json('boletos'));
         $this->assertSame('aberto', $r->json('boletos.0.status'));
         $this->assertNotEmpty($r->json('boletos.0.linha_digitavel'));
+        $this->assertNotEmpty($r->json('boletos.0.pix_copia_cola'));
+        $this->assertNull($r->json('boletos.1.linha_digitavel'));
 
-        $this->withToken($t)->getJson('/api/app/boletos/900101')->assertOk()->assertJsonPath('status', 'aberto');
+        $this->withToken($t)->getJson('/api/app/boletos/900101')->assertOk()->assertJsonPath('status', 'aberto')
+            ->assertJsonPath('pdf_url', 'https://example.com/boleto-teste/900101.pdf');
+        $this->withToken($t)->getJson('/api/app/boletos/900106')->assertStatus(404);
         $this->withToken($t)->getJson('/api/app/boletos/000000')->assertStatus(404);
     }
 
