@@ -95,3 +95,5 @@ Route::group(['middleware' => 'auth:api'], function () {
     });
 
 });
+// App do Associado (/api/app/*)
+require __DIR__ . "/app_associado.php";

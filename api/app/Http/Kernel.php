@@ -70,5 +70,6 @@ class Kernel extends HttpKernel
         'verified' => \Illuminate\Auth\Middleware\EnsureEmailIsVerified::class,
         'ValidadorSessaoApp' => \App\Http\Middleware\ValidadorSessaoApp::class,
         'ValidadorSessaoWeb' => \App\Http\Middleware\ValidadorSessaoWeb::class,
+        'auth.associado' => \App\Http\Middleware\AuthAssociadoApp::class,
     ];
 }
